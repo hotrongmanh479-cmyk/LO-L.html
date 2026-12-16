@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>LOOL Studio - Tạo & Chơi Game 3D</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    body, html { width: 100%; height: 100%; overflow: hidden; background: #0f172a; font-family: system-ui, -apple-system, sans-serif; color: #fff; }
+    #canvas-container { width: 100%; height: 100%; position: absolute; inset: 0; }
+
+    /* MÀN HÌNH TRANG CHỦ (HOME HUB) */
+    #home-screen {
+      position: absolute; inset: 0; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; z-index: 50; padding: 20px;
+    }
+    .logo { font-size: 38px; font-weight: 900; letter-spacing: 2px; color: #38bdf8; text-shadow: 0 4px 15px rgba(56,189,248,0.4); margin-bottom: 6px; }
+    .subtitle { color: #94a3b8; font-size: 14px; margin-bottom: 20px; }
+    .home-bar { display: flex; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; justify-content: center; }
+    .badge { background: rgba(255,255,255,0.1); padding: 8px 14px; border-radius: 20px; font-size: 13px; border: 1px solid rgba(255,255,255,0.15); }
+    .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; width: 100%; max-width: 720px; }
+    .card {
+      background: rgba(30, 41, 59, 0.9); border: 1px solid #334155; border-radius: 14px; padding: 18px;
+      text-align: center; cursor: pointer; transition: transform 0.15s, border-color 0.15s;
+    }
+    .card:hover { transform: translateY(-4px); border-color: #38bdf8; }
+    .card h3 { font-size: 17px; margin-bottom: 6px; color: #f8fafc; }
+    .card p { font-size: 12px; color: #94a3b8; margin-bottom: 12px; }
+    .btn { background: #2563eb; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 600; cursor: pointer; font-size: 13px; }
+    .btn:active { transform: scale(0.96); }
+    .btn-green { background: #16a34a; }
+    .btn-amber { background: #d97706; }
+    .btn-red { background: #dc2626; }
+    .btn-slate { background: #475569; }
+
+    /* GIAO DIỆN STUDIO & CHƠI GAME (HUD) */
+    #hud { position: absolute; inset: 0; pointer-events: none; display: none; z-index: 10; }
+    .top-bar { display: flex; justify-content: space-between; align-items: flex-start; padding: 10px; gap: 8px; flex-wrap: wrap; }
+    .info-box { background: rgba(15, 23, 42, 0.75); padding: 8px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5; backdrop-filter: blur(4px); border: 1px solid rgba(255,255,255,0.1); }
+    .sys-btns { display: flex; gap: 6px; flex-wrap: wrap; pointer-events: auto; }
+
+    /* THANH DOCK TẬP TRUNG Ở DƯỚI */
+    .dock {
+      position: absolute; bottom: 10px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.88); border: 1px solid #334155; border-radius: 14px;
+      padding: 8px 10px; pointer-events: auto; width: 96%; max-width: 780px; backdrop-filter: blur(6px);
+    }
+    .dock-tabs { display: flex; gap: 6px; margin-bottom: 8px; flex-wrap: wrap; align-items: center; }
+    .tab-btn { background: #1e293b; color: #cbd5e1; border: 1px solid #334155; padding: 5px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; }
+    .tab-btn.active { background: #0284c7; color: #fff; border-color: #38bdf8; }
+    .palette { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
+    .item-btn {
+      flex: 0 0 auto; background: #1e293b; border: 2px solid transparent; border-radius: 8px;
+      padding: 6px 10px; font-size: 12px; color: #fff; cursor: pointer; text-align: center;
+    }
+    .item-btn.selected { border-color: #facc15; background: #334155; }
+    .ai-row { display: flex; gap: 6px; margin-top: 6px; }
+    .ai-row input { flex: 1; background: #0f172a; border: 1px solid #334155; color: #fff; padding: 6px 10px; border-radius: 6px; font-size: 12px; }
+
+    /* TÂM NGẮM & THÔNG BÁO */
+    #crosshair { position: absolute; top: 45%; left: 50%; width: 14px; height: 14px; transform: translate(-50%, -50%); }
+    #crosshair::before, #crosshair::after { content: ''; position: absolute; background: rgba(255,255,255,0.85); }
+    #crosshair::before { top: 6px; left: 0; width: 14px; height: 2px; }
+    #crosshair::after { top: 0; left: 6px; width: 2px; height: 14px; }
+    #toast { position: absolute; top: 18%; left: 50%; transform: translateX(-50%); background: rgba(0,0,0,0.85); color: #fde047; padding: 8px 16px; border-radius: 20px; font-size: 14px; font-weight: bold; opacity: 0; transition: opacity 0.2s; z-index: 40; }
+
+    /* NÚT CẢM ỨNG MOBILE */
+    #mobile-pad { position: absolute; bottom: 135px; left: 0; width: 100%; display: flex; justify-content: space-between; padding: 0 14px; pointer-events: none; }
+    .dpad { display: grid; grid-template-columns: repeat(3, 44px); grid-template-rows: repeat(3, 44px); gap: 4px; pointer-events: auto; }
+    .dpad div { background: rgba(255,255,255,0.2); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; }
+    .m-actions { display: flex; gap: 8px; align-items: flex-end; pointer-events: auto; }
+    .m-actions button { padding: 12px; border-radius: 10px; font-size: 12px; }
+    @media (min-width: 820px) { #mobile-pad { display: none; } }
+
+    /* KHUNG QUẢNG CÁO TỰ ĐỘNG 10 GIÂY */
+    #ad-modal {
+      position: absolute; inset: 0; background: rgba(0, 0, 0, 0.94); z-index: 100;
+      display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; text-align: center;
+    }
+    .ad-box {
+      width: 100%; max-width: 420px; min-height: 260px; background: #1e293b; border: 2px dashed #38bdf8;
+      border-radius: 14px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px; margin: 16px 0;
+    }
+  </style>
+  <script src="https://cloudflare.com"></script>
+</head>
+<body>
+  <div id="canvas-container"></div>
+  <div id="toast"></div>
+
+  <!-- 1. TRANG CHỦ CHÍNH (HOME HUB) -->
+  <div id="home-screen">
+    <div class="logo">LOOL STUDIO</div>
+    <div class="subtitle">Nền tảng Sáng tạo & Chơi Game Voxel 3D</div>
+    <div class="home-bar">
+      <div class="badge">🪙 Xu của bạn: <strong id="home-coins">100</strong></div>
+      <div class="badge">📺 Quảng cáo hôm nay: <strong id="home-ads">0/10</strong></div>
+      <button class="btn btn-amber" onclick="triggerAd(true)">🎁 Xem QC +50 Xu</button>
+    </div>
+    <div class="cards">
+      <div class="card" onclick="enterMode('island', true)">
+        <h3>🏝️ Đảo Tự Do</h3>
+        <p>Khám phá đảo nổi, thu thập xu và tự do xây dựng công trình.</p>
+        <button class="btn">Chơi Ngay</button>
+      </div>
+      <div class="card" onclick="enterMode('obby', true)">
+        <h3>🏃 Vượt Chướng Ngại</h3>
+        <p>Nhảy qua 33 chặng thử thách trên không và lưu Checkpoint.</p>
+        <button class="btn btn-green">Chơi Ngay</button>
+      </div>
+      <div class="card" onclick="enterMode('studio', true)">
+        <h3>🛠️ Phòng Tạo Map (Studio)</h3>
+        <p>Dùng AI tạo map, đặt khối 3D, quái vật 2D/3D và xuất game.</p>
+        <button class="btn btn-amber">Mở Studio</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. GIAO DIỆN TRONG GAME & STUDIO -->
+  <div id="hud">
+    <div class="top-bar">
+      <div class="info-box">
+        <div>Chế độ: <strong id="hud-mode">Studio</strong> | ❤️ HP: <strong id="hud-hp">100</strong> | 🪙 Xu: <strong id="hud-coins">100</strong></div>
+        <div style="font-size:11px; color:#94a3b8;">PC: Click màn hình để xoay chuột • WASD đi • Space nhảy • Chuột trái: Phá/Đánh • Chuột phải: Đặt</div>
+      </div>
+      <div class="sys-btns">
+        <button class="btn btn-slate" onclick="goHome()">🏠 Trang Chủ</button>
+        <button class="btn btn-green" id="btn-toggle-play" onclick="togglePlayEdit()">▶️ Chơi Thử</button>
+        <button class="btn btn-slate" id="btn-sound" onclick="toggleSound()">🔊 Âm: Bật</button>
+        <button class="btn btn-slate" onclick="toggleSky()">🌗 Trời</button>
+        <button class="btn btn-slate" onclick="undoAction()">↩️ Hoàn tác</button>
+      </div>
+    </div>
+
+    <div id="crosshair"></div>
+
+    <!-- Điều khiển Mobile -->
+    <div id="mobile-pad">
+      <div class="dpad">
+        <span></span><div data-key="KeyW">▲</div><span></span>
+        <div data-key="KeyA">◀</div><span></span><div data-key="KeyD">▶</div>
+        <span></span><div data-key="KeyS">▼</div><span></span>
+      </div>
+      <div class="m-actions">
+        <button class="btn btn-red" ontouchstart="primaryAction()">Phá/Đánh</button>
+        <button class="btn btn-green" ontouchstart="secondaryAction()">Đặt</button>
+        <button class="btn btn-amber" ontouchstart="keys['Space']=true" ontouchend="keys['Space']=false">Nhảy</button>
+      </div>
+    </div>
+
+    <!-- Thanh Dock Tập Trung -->
+    <div class="dock" id="studio-dock">
+      <div class="dock-tabs">
+        <button class="tab-btn active" onclick="switchTab('blocks', this)">🧱 Khối 3D</button>
+        <button class="tab-btn" onclick="switchTab('chars3d', this)">🤖 Vật thể 3D</button>
+        <button class="tab-btn" onclick="switchTab('sprites2d', this)">👾 Nhân vật & Nhà 2D</button>
+        <button class="tab-btn" onclick="document.getElementById('file-input').click()">📂 Nhập File</button>
+        <button class="tab-btn" onclick="saveMapJSON()">💾 Lưu JSON</button>
+        <button class="tab-btn" onclick="exportStandaloneHTML()">📦 Xuất Web HTML</button>
+        <input type="file" id="file-input" accept=".json,image/*" style="display:none" onchange="importFile(event)" />
+      </div>
+      <div class="palette" id="palette-list"></div>
+      <div class="ai-row">
