@@ -161,3 +161,819 @@
     }
     .ad-box { width: 316px; min-height: 266px; background: #1e293b; border: 2px solid #38bdf8; border-radius: 12px; display: flex; align-items: center; justify-content: center; padding: 6px; margin: 14px 0; overflow: hidden; }
   </style>
+LOL
+LOL
+
+
+📲 Tải App
+
+L 100
+
+
+😎
+
+TrongManh
+ID: 00000000 ▾
+
+
+👥 Vào Phòng
++
+Kết Bạn
+
+Thế Giới Của Bạn
++ Tạo Map Mới
+🗺️
+Chưa có bản đồ nào
+Bắt đầu sáng tạo ngay
+
+
+🏠Trang chủ
+🛠️Sáng tạo
+🎙️Chơi Chung
+LNạp Xu
+
+L 100
+Phòng: 
+
+
+🏠
+▶️
+🎙️ Tắt
+👥 Mời
+🚗
+🌗
+💾
+
+▲
+◀▶
+▼
+
+
+⛏️
+🧱
+⬆️
+
+🧱
+🏠
+🚗
+🐾
+🛋️
+📂
+↩️
+
+
+
+
+Hồ Sơ Người Chơi
+😎
+ID: 
+
+
+
+🖼️ Tải Ảnh Avatar
+Lưu
+Đóng
+
+
+Thêm Bạn Bè
+
+
+Kết Bạn
+Đóng
+
+
+Sảnh Chờ Chơi Chung
+
+Mã Phòng: Đang tạo...
+📋 Sao Chép Link Mời Bạn
+
+
+🎙️ Bật Mic
+▶️ Bắt Đầu Vào Game
+Đóng
+
+
+
+
+
+Vào Sảnh Chờ
+Đóng
+
+
+
+Nạp Đồng Tiền L
+
+10.000đ = 100 L
+50.000đ = 550 L
+100.000đ = 1200 L
+
+
+Chọn gói nạp hoặc nhập mã Giftcode bên dưới:
+
+
+
+Xác Nhận
+Đóng
+
+
+QUẢNG CÁO TÀI TRỢ LOOL (10s)
+
+
+atOptions = {
+'key' : 'de2ed150c3b5040633e2963185bf5bf7',
+'format' : 'iframe',
+'height' : 250,
+'width' : 300,
+'params' : {}
+};
+
+
+
+✖ Đóng Quảng Cáo
+👑 BẢNG ĐIỀU PHỐI ADMIN LOOL
+💰 Cấp / Chỉnh Đồng Tiền L
+
+Cập Nhật Xu
+👕 Quản Lý Trang Phục / Skin
+Mở Khóa Trang Phục Vàng VIP
+📢 Thông Báo Trang Chủ
+
+Lưu Thông Báo
+Đóng Bảng Admin
+
+// ==========================================
+// 1. PWA MANIFEST & ICON CHỮ L
+// ==========================================
+(function setupPWA() {
+const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+const ctx = c.getContext('2d');
+ctx.fillStyle = '#0066ff'; ctx.beginPath(); ctx.roundRect(0, 0, 512, 512, 110); ctx.fill();
+ctx.save(); ctx.translate(256, 256); ctx.rotate(-14 * Math.PI / 180);
+ctx.fillStyle = '#ffffff'; ctx.fillRect(-130, -130, 260, 260);
+ctx.fillStyle = '#0066ff'; ctx.fillRect(-35, -35, 70, 70);
+ctx.restore();
+const iconUrl = c.toDataURL('image/png');
+document.getElementById('dynamic-favicon').href = iconUrl;
+document.getElementById('dynamic-apple-icon').href = iconUrl;
+const manifest = {
+name: "LOOL - Sáng Tạo & Chơi Game 3D",
+short_name: "LOOL",
+start_url: location.href,
+display: "standalone",
+background_color: "#ffffff",
+theme_color: "#0066ff",
+icons: [{ src: iconUrl, sizes: "512x512", type: "image/png" }]
+};
+const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+document.getElementById('pwa-manifest').href = URL.createObjectURL(blob);
+})();
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredPrompt = e; });
+function installPWA() {
+if (deferredPrompt) { deferredPrompt.prompt(); deferredPrompt = null; }
+else showToast('Bấm Chia sẻ (iOS) hoặc Menu ⋮ (Android/PC) -> Thêm vào màn hình chính!');
+}
+setTimeout(() => {
+const sp = document.getElementById('splash-screen');
+if (sp) { sp.style.opacity = '0'; setTimeout(() => sp.style.display = 'none', 350); }
+}, 900);
+// ==========================================
+// 2. HỒ SƠ, ID CÁ NHÂN, BẠN BÈ & ĐỒNG TIỀN L
+// ==========================================
+let playerID = localStorage.getItem('lool_uid');
+if (!playerID) { playerID = String(Math.floor(10000000 + Math.random() * 90000000)); localStorage.setItem('lool_uid', playerID); }
+let playerName = localStorage.getItem('lool_uname') || 'TrongManh';
+let playerAvatar = localStorage.getItem('lool_avatar') || '';
+let userCoins = parseInt(localStorage.getItem('lool_coins') || '100', 10);
+let friends = JSON.parse(localStorage.getItem('lool_friends') || '[]');
+let savedMaps = JSON.parse(localStorage.getItem('lool_maps') || '[]');
+function syncProfileUI() {
+document.getElementById('home-id').innerText = playerID;
+document.getElementById('modal-id').innerText = playerID;
+document.getElementById('home-username').innerText = playerName;
+document.getElementById('input-username').value = playerName;
+document.getElementById('home-coins').innerText = userCoins;
+document.getElementById('hud-coins').innerText = userCoins;
+if (playerAvatar) {
+document.getElementById('home-avatar').innerHTML = <img src="${playerAvatar}" />;
+document.getElementById('modal-avatar').innerHTML = <img src="${playerAvatar}" />;
+}
+const notice = localStorage.getItem('lool_notice');
+const bar = document.getElementById('server-notice-bar');
+if (notice) { bar.style.display = 'block'; bar.innerText = '📢 ' + notice; }
+else { bar.style.display = 'none'; }
+renderFriends();
+renderSavedMaps();
+}
+function openProfileModal() { document.getElementById('profile-modal').style.display = 'flex'; }
+function closeModals() { document.querySelectorAll('.modal-overlay').forEach(m => m.style.display = 'none'); }
+function saveProfile() {
+const v = document.getElementById('input-username').value.trim();
+if (v) { playerName = v; localStorage.setItem('lool_uname', playerName); }
+syncProfileUI(); closeModals(); showToast('Đã lưu hồ sơ!');
+}
+function uploadAvatar(e) {
+const f = e.target.files[0]; if (!f) return;
+const r = new FileReader();
+r.onload = ev => { playerAvatar = ev.target.result; localStorage.setItem('lool_avatar', playerAvatar); syncProfileUI(); updatePlayerHeadTexture(); };
+r.readAsDataURL(f);
+}
+function openAddFriendModal() { document.getElementById('friend-modal').style.display = 'flex'; }
+function confirmAddFriend() {
+const val = document.getElementById('friend-id-input').value.trim();
+if (!val) return;
+friends.push({ name: val });
+localStorage.setItem('lool_friends', JSON.stringify(friends));
+document.getElementById('friend-id-input').value = '';
+renderFriends(); closeModals(); showToast('Đã kết bạn với ' + val);
+}
+function renderFriends() {
+const box = document.getElementById('friends-list');
+box.innerHTML = <div class="friend-item" onclick="openAddFriendModal()"><div class="friend-pic">+</div><div class="friend-name">Kết Bạn</div></div>;
+friends.forEach(f => {
+box.innerHTML += <div class="friend-item" onclick="openLobbyModal(true)"><div class="friend-pic" style="border:none;background:#dbeafe;">🧑</div><div class="friend-name">${f.name}</div></div>;
+});
+}
+function openTopupModal() { document.getElementById('topup-modal').style.display = 'flex'; }
+function selectPack(price, amount) {
+document.getElementById('qr-area').innerHTML = Gói <strong>${price}</strong> (+${amount} L)<br/>Nội dung CK: <strong>LOOL ${playerID}</strong><br/>(Nhập mã <b>LOOL2026</b> bên dưới để nhận ngay);
+}
+function redeemCode() {
+const code = document.getElementById('giftcode-input').value.trim().toUpperCase();
+if (code === 'LOOL2026') {
+userCoins += 500; localStorage.setItem('lool_coins', userCoins); syncProfileUI();
+closeModals(); showToast('+500 đồng tiền L!');
+} else showToast('Mã không hợp lệ!');
+}
+// ==========================================
+// 3. QUẢNG CÁO TỰ ĐỘNG 3-5 LẦN / NGÀY (KHÔNG CỘNG XU)
+// ==========================================
+const AD_COOLDOWN_MS = 2 * 60 * 1000;
+let adState = JSON.parse(localStorage.getItem('lool_ad_state') || '{}');
+const todayStr = new Date().toISOString().slice(0, 10);
+if (adState.date !== todayStr) {
+const randomDailyLimit = Math.floor(Math.random() * 3) + 3; // 3, 4 hoặc 5
+adState = { date: todayStr, count: 0, limit: randomDailyLimit, lastTime: 0 };
+localStorage.setItem('lool_ad_state', JSON.stringify(adState));
+}
+let pendingAdCallback = null;
+function triggerAutoAd(cb = null) {
+const now = Date.now();
+const canShow = adState.count < (adState.limit || 4) && (now - adState.lastTime >= AD_COOLDOWN_MS);
+if (!canShow) { if (cb) cb(); return; }
+adState.count++;
+adState.lastTime = now;
+localStorage.setItem('lool_ad_state', JSON.stringify(adState));
+pendingAdCallback = cb;
+const modal = document.getElementById('ad-modal');
+const timerEl = document.getElementById('ad-timer');
+const closeBtn = document.getElementById('btn-close-ad');
+modal.style.display = 'flex';
+closeBtn.style.display = 'none';
+let sec = 10;
+timerEl.innerText = sec;
+const iv = setInterval(() => {
+sec--;
+timerEl.innerText = sec;
+if (sec <= 0) {
+clearInterval(iv);
+closeBtn.style.display = 'inline-block';
+closeAd();
+}
+}, 1000);
+}
+function closeAd() {
+document.getElementById('ad-modal').style.display = 'none';
+if (typeof pendingAdCallback === 'function') {
+const cb = pendingAdCallback;
+pendingAdCallback = null;
+cb();
+}
+}
+// ==========================================
+// 4. BẢNG ĐIỀU KHIỂN ADMIN (BẤM 5 LẦN LOGO LOOL)
+// ==========================================
+const ADMIN_PASS = "ManhAdmin2026";
+let logoTapCount = 0;
+document.getElementById('admin-logo-trigger').addEventListener('click', () => {
+logoTapCount++;
+if (logoTapCount >= 5) {
+logoTapCount = 0;
+const pass = prompt("Nhập mật khẩu Quản trị viên (Admin):");
+if (pass === ADMIN_PASS) {
+document.getElementById('admin-modal').style.display = 'flex';
+} else if (pass !== null) {
+showToast("Sai mật khẩu Admin!");
+}
+}
+});
+function adminSetCoins() {
+const val = parseInt(document.getElementById('adm-coins').value, 10);
+if (!isNaN(val)) {
+userCoins = val;
+localStorage.setItem('lool_coins', userCoins);
+syncProfileUI();
+showToast("Admin: Đã chỉnh Xu thành " + val + " L");
+}
+}
+function adminUnlockAllSkins() {
+localStorage.setItem('lool_vip_unlocked', 'true');
+playerMesh.children[0].material.color.setHex(0xfacc15);
+showToast("Admin: Đã mở khóa Trang phục Vàng VIP!");
+}
+function adminSetNotice() {
+const txt = document.getElementById('adm-notice').value.trim();
+localStorage.setItem('lool_notice', txt);
+syncProfileUI();
+showToast("Admin: Đã cập nhật thông báo!");
+}
+// ==========================================
+// 5. SẢNH CHỜ CHƠI CHUNG (MULTIPLAYER + MIC VOICE CHAT)
+// ==========================================
+let peer = null, connections = [], isHost = false, localStream = null, micOn = false;
+function openLobbyModal(asHost) {
+isHost = asHost;
+document.getElementById('lobby-modal').style.display = 'flex';
+document.getElementById('host-lobby-view').style.display = asHost ? 'block' : 'none';
+document.getElementById('join-lobby-view').style.display = asHost ? 'none' : 'block';
+if (asHost) {
+if (!peer) {
+const roomCode = 'LOOL-' + playerID.slice(0, 4);
+peer = new Peer(roomCode);
+peer.on('open', id => {
+document.getElementById('lobby-room-id').innerText = id;
+document.getElementById('hud-room-code').innerText = id;
+updateLobbyPlayers();
+});
+peer.on('connection', conn => {
+connections.push(conn);
+conn.on('data', data => handleNetData(data));
+updateLobbyPlayers();
+showToast('Có người chơi mới vào sảnh!');
+});
+peer.on('call', call => {
+call.answer(localStream || undefined);
+call.on('stream', st => { document.getElementById('remote-audio').srcObject = st; });
+});
+} else updateLobbyPlayers();
+}
+}
+function joinRoomByCode() {
+const code = document.getElementById('join-room-input').value.trim();
+if (!code) return;
+if (!peer) peer = new Peer();
+peer.on('open', () => {
+const conn = peer.connect(code);
+connections.push(conn);
+conn.on('open', () => {
+conn.send({ type: 'join', name: playerName });
+document.getElementById('join-lobby-view').style.display = 'none';
+document.getElementById('host-lobby-view').style.display = 'block';
+document.getElementById('lobby-room-id').innerText = code;
+document.getElementById('hud-room-code').innerText = code;
+updateLobbyPlayers();
+if (localStream) peer.call(code, localStream);
+});
+conn.on('data', data => handleNetData(data));
+});
+}
+function updateLobbyPlayers() {
+const list = document.getElementById('lobby-players-list');
+list.innerHTML = <div class="lobby-player"><span>👑 ${playerName} (Bạn)</span><span>Sẵn sàng</span></div>;
+connections.forEach((c, idx) => {
+list.innerHTML += <div class="lobby-player"><span>🎮 Người chơi #${idx + 2}</span><span>Đã kết nối</span></div>;
+});
+}
+function copyInviteLink() {
+const code = document.getElementById('lobby-room-id').innerText;
+navigator.clipboard?.writeText(location.href + '?room=' + code);
+showToast('Đã sao chép mã phòng: ' + code);
+}
+async function toggleMic() {
+if (!micOn) {
+try {
+localStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+micOn = true;
+document.getElementById('btn-mic').innerText = '🎙️ Bật';
+document.getElementById('lobby-mic-btn').innerText = '🎙️ Mic: Bật';
+connections.forEach(c => { if (peer) peer.call(c.peer, localStream); });
+showToast('Đã bật Mic trò chuyện!');
+} catch (err) { showToast('Không thể truy cập Micro'); }
+} else {
+localStream?.getTracks().forEach(t => t.stop());
+micOn = false;
+document.getElementById('btn-mic').innerText = '🎙️ Tắt';
+document.getElementById('lobby-mic-btn').innerText = '🎙️ Bật Mic';
+}
+}
+function startMultiplayerGame() {
+closeModals();
+if (currentMode === 'home') openStudio();
+isPlayingMode = true;
+updateStudioModeUI();
+document.getElementById('room-badge').style.display = 'flex';
+const mapPayload = { blocks: Array.from(G.W.values()), entities: entities.map(e => e.data) };
+connections.forEach(c => c.send({ type: 'start', map: mapPayload }));
+}
+function handleNetData(data) {
+if (data.type === 'start') {
+closeModals(); openStudio(); clearWorld();
+(data.map.blocks || []).forEach(b => addBlock(b.i, b.j, b.k, b.t));
+(data.map.entities || []).forEach(en => spawnEntity(en, en.x, en.y, en.z));
+isPlayingMode = true; updateStudioModeUI();
+document.getElementById('room-badge').style.display = 'flex';
+} else if (data.type === 'pos') {
+remotePlayerMesh.visible = true;
+remotePlayerMesh.position.set(data.x, data.y, data.z);
+remotePlayerMesh.rotation.y = data.yaw;
+}
+}
+// ==========================================
+// 6. ÂM THANH KHI CHƠI & LÕI VẬT LÝ 3D
+// ==========================================
+const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+function playSFX(freq, type, dur) {
+if (currentMode === 'home') return;
+if (audioCtx.state === 'suspended') audioCtx.resume();
+const osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+osc.type = type; osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+gain.gain.setValueAtTime(0.1, audioCtx.currentTime);
+gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+osc.connect(gain); gain.connect(audioCtx.destination);
+osc.start(); osc.stop(audioCtx.currentTime + dur);
+}
+var G = (function(){
+var W=new Map(),P={x:0,y:1,z:4,vx:0,vy:0,vz:0,ground:false,coy:0},HW=0.35,HH=2.1;
+function K(i,j,k){return i+','+j+','+k;}
+function put(i,j,k,t){W.set(K(i,j,k),{t:t,i:i,j:j,k:k});}
+function hit(x,y,z){
+var i0=Math.floor(x-HW+0.5),i1=Math.floor(x+HW-1e-4+0.5),j0=Math.floor(y+0.5),j1=Math.floor(y+HH-1e-4+0.5),k0=Math.floor(z-HW+0.5),k1=Math.floor(z+HW-1e-4+0.5);
+for(var i=i0;i<=i1;i++)for(var j=j0;j<=j1;j++)for(var k=k0;k<=k1;k++)if(W.has(K(i,j,k)))return true;
+return false;
+}
+function physics(dt,dx,dz,jump,sp,jv){
+P.vx=dxsp;P.vz=dzsp;
+P.coy=P.ground?0.12:Math.max(0,P.coy-dt);
+if(jump&&P.coy>0){P.vy=jv;P.coy=0;P.ground=false;playSFX(360,'sine',0.16);}
+P.vy=Math.max(-40,P.vy-28dt); var n=Math.max(1,Math.ceil(dt90)),h=dt/n,g=false;
+for(var s=0;s<n;s++){
+var nx=P.x+P.vxh;if(!hit(nx,P.y,P.z))P.x=nx; var nz=P.z+P.vzh;if(!hit(P.x,P.y,nz))P.z=nz;
+var ny=P.y+P.vy*h;
+if(hit(P.x,ny,P.z)){if(P.vy<0){g=true;P.y=Math.floor(ny+0.5)+0.5;}P.vy=0;}else P.y=ny;
+}
+P.ground=g;
+}
+function ray(ox,oy,oz,dx,dy,dz,max){
+var x=ox+0.5,y=oy+0.5,z=oz+0.5,i=Math.floor(x),j=Math.floor(y),k=Math.floor(z),pi=null,pj=0,pk=0;
+var sx=dx>0?1:-1,sy=dy>0?1:-1,sz=dz>0?1:-1;
+var tx=dx?((dx>0?i+1-x:x-i)/Math.abs(dx)):1e9,ty=dy?((dy>0?j+1-y:y-j)/Math.abs(dy)):1e9,tz=dz?((dz>0?k+1-z:z-k)/Math.abs(dz)):1e9;
+var ex=dx?1/Math.abs(dx):1e9,ey=dy?1/Math.abs(dy):1e9,ez=dz?1/Math.abs(dz):1e9,t=0;
+while(t<max){
+if(W.has(K(i,j,k)))return {hit:[i,j,k],prev:pi===null?null:[pi,pj,pk]};
+pi=i;pj=j;pk=k;
+if(tx<ty&&tx<tz){i+=sx;t=tx;tx+=ex;}else if(ty<tz){j+=sy;t=ty;ty+=ey;}else{k+=sz;t=tz;tz+=ez;}
+}
+return null;
+}
+function overlaps(i,j,k){return P.x-HW<i+0.5&&P.x+HW>i-0.5&&P.y<j+0.5&&P.y+HH>j-0.5&&P.z-HW<k+0.5&&P.z+HW>k-0.5;}
+return {W:W,K:K,P:P,put:put,hit:hit,physics:physics,ray:ray,overlaps:overlaps};
+})();
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87CEEB);
+scene.fog = new THREE.FogExp2(0x87CEEB, 0.012);
+const camera = new THREE.PerspectiveCamera(72, window.innerWidth / window.innerHeight, 0.1, 1000);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+document.getElementById('canvas-container').appendChild(renderer.domElement);
+const hemiLight = new THREE.HemisphereLight(0xffffff, 0x444444, 0.7);
+scene.add(hemiLight);
+const sunLight = new THREE.DirectionalLight(0xfffbeb, 0.95);
+sunLight.position.set(30, 50, 25);
+sunLight.castShadow = true;
+scene.add(sunLight);
+function createAthleticCharacter(shirtColor = 0x0066ff) {
+const root = new THREE.Group();
+const skinMat = new THREE.MeshStandardMaterial({ color: 0xfcd34d, roughness: 0.4 });
+const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.5 });
+const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 });
+const torso = new THREE.Mesh(new THREE.BoxGeometry(0.95, 1.15, 0.52), shirtMat);
+torso.position.y = 1.35; torso.castShadow = true;
+const head = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.62, 0.62), skinMat);
+head.position.y = 2.28; head.castShadow = true;
+const eyeMat = new THREE.MeshBasicMaterial({ color: 0x111827 });
+const eyeL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 0.05), eyeMat); eyeL.position.set(-0.14, 2.32, -0.32);
+const eyeR = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.12, 0.05), eyeMat); eyeR.position.set(0.14, 2.32, -0.32);
+const armL = new THREE.Mesh(new THREE.BoxGeometry(0.36, 1.05, 0.36), skinMat); armL.position.set(-0.7, 1.35, 0);
+const armR = new THREE.Mesh(new THREE.BoxGeometry(0.36, 1.05, 0.36), skinMat); armR.position.set(0.7, 1.35, 0);
+const legL = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.9, 0.42), pantsMat); legL.position.set(-0.26, 0.45, 0);
+const legR = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.9, 0.42), pantsMat); legR.position.set(0.26, 0.45, 0);
+root.add(torso, head, eyeL, eyeR, armL, armR, legL, legR);
+root.userData = { armL, armR, legL, legR, head };
+return root;
+}
+const initialShirt = localStorage.getItem('lool_vip_unlocked') === 'true' ? 0xfacc15 : 0x0066ff;
+const playerMesh = createAthleticCharacter(initialShirt);
+scene.add(playerMesh);
+const remotePlayerMesh = createAthleticCharacter(0x16a34a);
+remotePlayerMesh.visible = false;
+scene.add(remotePlayerMesh);
+function updatePlayerHeadTexture() {
+if (!playerAvatar) return;
+const tex = new THREE.TextureLoader().load(playerAvatar);
+playerMesh.userData.head.material = new THREE.MeshStandardMaterial({ map: tex });
+}
+updatePlayerHeadTexture();
+const boxGeo = new THREE.BoxGeometry(1, 1, 1);
+const blockMats = {
+grass: new THREE.MeshStandardMaterial({ color: 0x4ade80, roughness: 0.7 }),
+dirt:  new THREE.MeshStandardMaterial({ color: 0x854d0e, roughness: 0.8 }),
+stone: new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.6 }),
+wood:  new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.6 }),
+glass: new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.42, roughness: 0.1 }),
+lava:  new THREE.MeshStandardMaterial({ color: 0xf97316, emissive: 0xdc2626, emissiveIntensity: 0.8 })
+};
+const CATALOG = {
+blocks: [
+{ id: 'grass', icon: '🟩', kind: 'block' },
+{ id: 'dirt',  icon: '🟫', kind: 'block' },
+{ id: 'stone', icon: '⬜', kind: 'block' },
+{ id: 'wood',  icon: '🪵', kind: 'block' },
+{ id: 'glass', icon: '🪟', kind: 'block' },
+{ id: 'lava',  icon: '🌋', kind: 'block' }
+],
+buildings: [
+{ id: 'glasshouse', icon: '🏡', kind: 'house' }
+],
+vehicles: [
+{ id: 'sportcar', icon: '🏎️', kind: 'car' }
+],
+chars: [
+{ id: 'cat', icon: '🐱', kind: 'pet' },
+{ id: 'corgi', icon: '🐶', kind: 'pet' }
+],
+props: [
+{ id: 'lamp', icon: '🏮', kind: 'lamp' },
+{ id: 'tree', icon: '🌳', kind: 'tree' }
+]
+};
+let selectedTool = CATALOG.blocks[0], currentMode = 'home', isPlayingMode = false, isDriving = false;
+let yaw = 0, pitch = -0.25, dayTime = 0.25;
+const keys = {}, blockMeshes = new Map();
+let entities = [], undoStack = [], activeCar = null;
+function showToast(msg) {
+const t = document.getElementById('toast'); t.innerText = msg; t.style.opacity = 1;
+clearTimeout(t._tm); t._tm = setTimeout(() => t.style.opacity = 0, 2000);
+}
+function addBlock(i, j, k, type, rec = false) {
+const key = G.K(i, j, k);
+if (blockMeshes.has(key)) scene.remove(blockMeshes.get(key));
+G.put(i, j, k, type);
+const m = new THREE.Mesh(boxGeo, blockMats[type] || blockMats.stone);
+m.position.set(i, j, k); m.receiveShadow = true; m.castShadow = true;
+scene.add(m); blockMeshes.set(key, m);
+if (rec) undoStack.push({ act: 'addB', i, j, k });
+}
+function removeBlock(i, j, k, rec = false) {
+const key = G.K(i, j, k), old = G.W.get(key);
+if (old && rec) undoStack.push({ act: 'remB', i, j, k, t: old.t });
+G.W.delete(key);
+if (blockMeshes.has(key)) { scene.remove(blockMeshes.get(key)); blockMeshes.delete(key); }
+}
+function spawnEntity(item, x, y, z, rec = false) {
+const grp = new THREE.Group();
+if (item.kind === 'house') {
+const floor = new THREE.Mesh(new THREE.BoxGeometry(5, 0.2, 5), blockMats.wood);
+const roof = new THREE.Mesh(new THREE.BoxGeometry(5.4, 0.25, 5.4), blockMats.stone); roof.position.y = 3.2;
+const backWall = new THREE.Mesh(new THREE.BoxGeometry(5, 3, 0.2), blockMats.glass); backWall.position.set(0, 1.6, -2.4);
+const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3, 5), blockMats.glass); leftWall.position.set(-2.4, 1.6, 0);
+const rightWall = new THREE.Mesh(new THREE.BoxGeometry(0.2, 3, 5), blockMats.glass); rightWall.position.set(2.4, 1.6, 0);
+grp.add(floor, roof, backWall, leftWall, rightWall);
+} else if (item.kind === 'car') {
+const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.8, 0.45, 3.2), new THREE.MeshStandardMaterial({ color: 0xef4444, metalness: 0.6, roughness: 0.2 }));
+chassis.position.y = 0.45;
+const seat = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.5, 0.8), new THREE.MeshStandardMaterial({ color: 0x1f2937 }));
+seat.position.set(0, 0.8, 0.2);
+const windshield = new THREE.Mesh(new THREE.BoxGeometry(1.6, 0.55, 0.1), blockMats.glass);
+windshield.position.set(0, 0.95, -0.7); windshield.rotation.x = -0.3;
+grp.add(chassis, seat, windshield);
+[-0.85, 0.85].forEach(wx => [-1, 1].forEach(wz => {
+const w = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.25, 16), new THREE.MeshStandardMaterial({ color: 0x111827 }));
+w.rotation.z = Math.PI / 2; w.position.set(wx, 0.35, wz); grp.add(w);
+}));
+activeCar = grp;
+document.getElementById('btn-drive').style.display = 'inline-block';
+} else if (item.kind === 'lamp') {
+const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.12, 3.2), blockMats.stone); pole.position.y = 1.6;
+const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.28), new THREE.MeshBasicMaterial({ color: 0xfef08a })); bulb.position.y = 3.3;
+const pt = new THREE.PointLight(0xfde047, 1.2, 12); pt.position.y = 3.2;
+grp.add(pole, bulb, pt);
+} else {
+const c = document.createElement('canvas'); c.width = 128; c.height = 128;
+const ctx = c.getContext('2d'); ctx.font = '96px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(item.icon, 64, 68);
+const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c) }));
+spr.scale.set(1.6, 1.6, 1); spr.position.y = 0.8; grp.add(spr);
+}
+grp.position.set(x, y - 0.5, z);
+scene.add(grp);
+const ent = { mesh: grp, data: { ...item, x, y, z } };
+entities.push(ent);
+if (rec) undoStack.push({ act: 'addE', ent });
+}
+function clearWorld() {
+blockMeshes.forEach(m => scene.remove(m)); blockMeshes.clear(); G.W.clear();
+entities.forEach(e => scene.remove(e.mesh)); entities = []; undoStack = []; activeCar = null;
+}
+function undoAction() {
+const last = undoStack.pop(); if (!last) return;
+if (last.act === 'addB') removeBlock(last.i, last.j, last.k);
+if (last.act === 'remB') addBlock(last.i, last.j, last.k, last.t);
+if (last.act === 'addE') { scene.remove(last.ent.mesh); entities = entities.filter(e => e !== last.ent); }
+}
+function openStudio(mapData = null) {
+triggerAutoAd(() => {
+currentMode = 'studio';
+document.getElementById('home-screen').style.display = 'none';
+document.getElementById('hud').style.display = 'block';
+clearWorld();
+if (mapData) {
+mapData.blocks.forEach(b => addBlock(b.i, b.j, b.k, b.t));
+mapData.entities.forEach(e => spawnEntity(e, e.x, e.y, e.z));
+isPlayingMode = true;
+} else {
+for (let x = -12; x <= 12; x++) for (let z = -12; z <= 12; z++) addBlock(x, 0, z, 'grass');
+isPlayingMode = false;
+}
+updateStudioModeUI();
+G.P.x = 0; G.P.y = 1; G.P.z = 5;
+});
+}
+function updateStudioModeUI() {
+document.getElementById('studio-dock').style.display = isPlayingMode ? 'none' : 'block';
+document.getElementById('btn-play-toggle').innerText = isPlayingMode ? '🛠️' : '▶️';
+}
+function togglePlayEdit() { isPlayingMode = !isPlayingMode; isDriving = false; updateStudioModeUI(); }
+function toggleDrive() { if (activeCar) { isDriving = !isDriving; showToast(isDriving ? 'Đang lái xe!' : 'Đã xuống xe'); } }
+function toggleDayNight() { dayTime = (dayTime + 0.35) % 1; }
+function goHome() {
+triggerAutoAd(() => {
+if (document.pointerLockElement) document.exitPointerLock();
+currentMode = 'home'; isDriving = false;
+document.getElementById('hud').style.display = 'none';
+document.getElementById('home-screen').style.display = 'flex';
+syncProfileUI();
+});
+}
+function saveCurrentMapToHome() {
+const name = 'Map #' + (savedMaps.length + 1);
+savedMaps.push({ name, blocks: Array.from(G.W.values()), entities: entities.map(e => e.data) });
+localStorage.setItem('lool_maps', JSON.stringify(savedMaps));
+showToast('Đã lưu vào Trang chủ!');
+}
+function renderSavedMaps() {
+const grid = document.getElementById('my-maps-grid');
+const empty = document.getElementById('empty-maps-msg');
+grid.innerHTML = '';
+if (savedMaps.length === 0) { empty.style.display = 'block'; return; }
+empty.style.display = 'none';
+savedMaps.forEach((m, idx) => {
+const card = document.createElement('div'); card.className = 'game-card';
+card.innerHTML = <div class="game-thumb">🌍</div><div style="font-weight:800;font-size:14px;">${m.name}</div>;
+card.onclick = () => openStudio(savedMaps[idx]);
+grid.appendChild(card);
+});
+}
+function switchTab(key, btn) {
+document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+if (btn) btn.classList.add('active');
+const list = document.getElementById('palette-list'); list.innerHTML = '';
+CATALOG[key].forEach(it => {
+const b = document.createElement('button');
+b.className = 'item-btn' + (selectedTool.id === it.id ? ' selected' : '');
+b.innerText = it.icon;
+b.onclick = () => { selectedTool = it; document.querySelectorAll('.item-btn').forEach(x => x.classList.remove('selected')); b.classList.add('selected'); };
+list.appendChild(b);
+});
+}
+switchTab('blocks', document.querySelector('.tab-btn'));
+function importExternalAsset(e) {
+const file = e.target.files[0]; if (!file) return;
+if (file.name.endsWith('.json')) {
+const r = new FileReader();
+r.onload = ev => { const d = JSON.parse(ev.target.result); clearWorld(); (d.blocks || []).forEach(b => addBlock(b.i, b.j, b.k, b.t)); (d.entities || []).forEach(en => spawnEntity(en, en.x, en.y, en.z)); };
+r.readAsText(file);
+} else if (file.type.startsWith('image/')) {
+const tex = new THREE.TextureLoader().load(URL.createObjectURL(file));
+const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex }));
+spr.scale.set(2.5, 2.5, 1); spr.position.set(Math.round(G.P.x), Math.round(G.P.y + 1.2), Math.round(G.P.z - 2));
+scene.add(spr);
+}
+}
+function primaryAction() {
+if (isPlayingMode) return;
+const d = { dx: -Math.sin(yaw) * Math.cos(pitch), dy: Math.sin(pitch), dz: -Math.cos(yaw) * Math.cos(pitch) };
+const hit = G.ray(G.P.x, G.P.y + 1.8, G.P.z, d.dx, d.dy, d.dz, 7);
+if (hit) { removeBlock(hit.hit[0], hit.hit[1], hit.hit[2], true); playSFX(130, 'sawtooth', 0.12); }
+}
+function secondaryAction() {
+if (isPlayingMode) return;
+const d = { dx: -Math.sin(yaw) * Math.cos(pitch), dy: Math.sin(pitch), dz: -Math.cos(yaw) * Math.cos(pitch) };
+const hit = G.ray(G.P.x, G.P.y + 1.8, G.P.z, d.dx, d.dy, d.dz, 7);
+if (hit && hit.prev) {
+const [i, j, k] = hit.prev;
+if (selectedTool.kind === 'block') { if (!G.overlaps(i, j, k)) { addBlock(i, j, k, selectedTool.id, true); playSFX(240, 'triangle', 0.1); } }
+else { spawnEntity(selectedTool, i, j, k, true); playSFX(280, 'sine', 0.12); }
+}
+}
+window.addEventListener('keydown', e => keys[e.code] = true);
+window.addEventListener('keyup', e => keys[e.code] = false);
+renderer.domElement.addEventListener('click', () => {
+if (currentMode !== 'home' && document.pointerLockElement !== renderer.domElement && renderer.domElement.requestPointerLock) renderer.domElement.requestPointerLock();
+});
+window.addEventListener('mousemove', e => {
+if (document.pointerLockElement === renderer.domElement) {
+yaw -= e.movementX * 0.0025; pitch = Math.max(-1.4, Math.min(1.4, pitch - e.movementY * 0.0025));
+}
+});
+window.addEventListener('mousedown', e => {
+if (document.pointerLockElement !== renderer.domElement) return;
+if (e.button === 0) primaryAction();
+if (e.button === 2) secondaryAction();
+});
+window.addEventListener('contextmenu', e => e.preventDefault());
+let lastTouch = null;
+renderer.domElement.addEventListener('touchstart', e => { lastTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY }; }, { passive: true });
+renderer.domElement.addEventListener('touchmove', e => {
+if (!lastTouch) return;
+yaw -= (e.touches[0].clientX - lastTouch.x) * 0.006; pitch = Math.max(-1.4, Math.min(1.4, pitch - (e.touches[0].clientY - lastTouch.y) * 0.006));
+lastTouch = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+}, { passive: true });
+document.querySelectorAll('.dpad div').forEach(btn => {
+const code = btn.getAttribute('data-key');
+btn.addEventListener('touchstart', e => { e.preventDefault(); keys[code] = true; });
+btn.addEventListener('touchend', e => { e.preventDefault(); keys[code] = false; });
+});
+window.addEventListener('resize', () => { camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+let lastTime = performance.now(), walkCycle = 0, stepTimer = 0, netSyncTimer = 0;
+function animate(now) {
+requestAnimationFrame(animate);
+const dt = Math.min(0.05, (now - lastTime) / 1000); lastTime = now;
+if (currentMode !== 'home') {
+dayTime = (dayTime + dt * 0.008) % 1;
+const sunAngle = dayTime * Math.PI * 2;
+const sunY = Math.sin(sunAngle);
+sunLight.position.set(Math.cos(sunAngle) * 45, sunY * 50, 20);
+sunLight.intensity = Math.max(0.15, sunY + 0.3);
+const skyColor = sunY > 0.15 ? new THREE.Color(0x87CEEB) : (sunY > -0.15 ? new THREE.Color(0xf97316) : new THREE.Color(0x0f172a));
+scene.background.lerp(skyColor, 0.05);
+scene.fog.color.copy(scene.background);
+blockMats.lava.emissiveIntensity = 0.6 + 0.4 * Math.sin(now * 0.005);
+let fwd = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0);
+let rgt = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
+const len = Math.hypot(fwd, rgt);
+if (len > 0) { fwd /= len; rgt /= len; }
+if (isDriving && activeCar) {
+yaw -= rgt * dt * 2.2;
+const speed = fwd * 12;
+activeCar.position.x -= Math.sin(yaw) * speed * dt;
+activeCar.position.z -= Math.cos(yaw) * speed * dt;
+activeCar.rotation.y = yaw;
+G.P.x = activeCar.position.x; G.P.y = activeCar.position.y + 0.5; G.P.z = activeCar.position.z;
+} else {
+const dx = -Math.sin(yaw) * fwd + Math.cos(yaw) * rgt;
+const dz = -Math.cos(yaw) * fwd - Math.sin(yaw) * rgt;
+G.physics(dt, dx, dz, !!keys['Space'], 7.2, 10.2);
+if (G.P.y < -15) { G.P.x = 0; G.P.y = 3; G.P.z = 4; }
+}
+playerMesh.position.set(G.P.x, G.P.y - 0.5, G.P.z);
+playerMesh.rotation.y = yaw;
+const limbs = playerMesh.userData;
+if (len > 0 && !isDriving) {
+walkCycle += dt * 11;
+stepTimer += dt;
+if (stepTimer > 0.34 && G.P.ground) { stepTimer = 0; playSFX(110, 'triangle', 0.06); }
+limbs.armL.rotation.x = Math.sin(walkCycle) * 0.7;
+limbs.armR.rotation.x = -Math.sin(walkCycle) * 0.7;
+limbs.legL.rotation.x = -Math.sin(walkCycle) * 0.75;
+limbs.legR.rotation.x = Math.sin(walkCycle) * 0.75;
+} else {
+limbs.armL.rotation.x *= 0.85; limbs.armR.rotation.x *= 0.85;
+limbs.legL.rotation.x *= 0.85; limbs.legR.rotation.x *= 0.85;
+}
+const camDist = 4.8;
+camera.position.set(
+G.P.x + Math.sin(yaw) * Math.cos(pitch) * camDist,
+G.P.y + 2.2 - Math.sin(pitch) * camDist,
+G.P.z + Math.cos(yaw) * Math.cos(pitch) * camDist
+);
+camera.lookAt(G.P.x, G.P.y + 1.6, G.P.z);
+netSyncTimer += dt;
+if (connections.length > 0 && netSyncTimer > 0.08) {
+netSyncTimer = 0;
+connections.forEach(c => c.send({ type: 'pos', x: G.P.x, y: G.P.y - 0.5, z: G.P.z, yaw }));
+}
+}
+renderer.render(scene, camera);
+}
+syncProfileUI();
+animate(performance.now());
